@@ -63,6 +63,20 @@ local DEV_NAME      = "Noth hub"
 local FOLDER        = "NothHub"
 local FILE_NAME     = "PotatoFPSPro_v1.json"
 local DEFAULT_THEME = "Neon Purple"
+local FPS_LIMIT     = 120
+
+local setFpsCap = setfpscap
+local function applyFpsLock()
+    if type(setFpsCap) == "function" then
+        pcall(setFpsCap, FPS_LIMIT)
+    end
+end
+
+local function releaseFpsLock()
+    if type(setFpsCap) == "function" then
+        pcall(setFpsCap, 0)
+    end
+end
 
 local HEADER_H  = 48
 local SIDEBAR_W = 125
@@ -1833,6 +1847,7 @@ local function destroyAll()
     end
     destroyed = true
     stopFps()
+    releaseFpsLock()
     Optimizer.revert(true) -- put everything back before the script goes away
     for _, c in ipairs(connections) do
         pcall(function()
@@ -1852,6 +1867,7 @@ ENV.PotatoFPSPro = { Destroy = destroyAll, Version = VERSION }
 ------------------------------------------------------------------------
 -- STARTUP
 ------------------------------------------------------------------------
+applyFpsLock()
 fileOk, fileErr = probeFileApi()
 
 applyTheme(DEFAULT_THEME, false)
